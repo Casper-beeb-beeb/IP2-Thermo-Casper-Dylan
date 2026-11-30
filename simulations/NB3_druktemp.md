@@ -38,6 +38,7 @@ N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
 RADIUS = 0.3                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+m_0= 20.0*1.660e-27
 ```
 
 <!-- #region tags=[] -->
@@ -116,7 +117,7 @@ def create_particles(particles):
         vx = np.random.uniform(-V_0, V_0)
         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
-        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        particles.append(ParticleClass(m=m_0, v=[vx, vy], r=pos, R=RADIUS)) #aangepast tot lucht,door massa aan te passen
 
 # note dat deze handle_collisions functie anders is dan we gedaan in brownian motion
 # controleer zelf welke van de twee functies sneller is (wat, zoals gezegd, sterk afhangt van het aantal deeltjes!)
@@ -221,10 +222,16 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    kin = 0.0 
+    for p in particles:
+        kin += p.kin_energy
+    kin_gem= kin/len(particles)
+    temp= kin_gem/len(particles)/1.380649e-23
     return temp
+temperature(particles)
+
 ```
 
 <!-- #region tags=[] -->
@@ -239,20 +246,22 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 # ruimte voor uitwerking
 
 particles = []
-temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+temperatures = np.zeros(101, dtype=float)
+times = np.linspace(0, 100, 101)*DT
 
 create_particles(particles)
+
+temperatures[0]= temperature(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i+1]= temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time(s)')
+plt.ylabel('Temperature(K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times,temperatures)
 plt.show()
 ```
 
@@ -344,10 +353,16 @@ Wat zou je als verklaring hiervoor geven?
 
 ```python tags=["NB3_plot_pres"]
 particles = []
+create_particles(particles)
 pressures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+times = np.linspace(0, 99, 100)*DT
+pressure= 0
 
-### YOUR CODE HERE ###
+
+for i in range (0,100):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -376,7 +391,34 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+N=400
+BOX_SIZE_0= 10*np.sqrt(10)
+particles= []
+create_particles(particles)
+
+
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(0, 99, 100)*DT
+
+
+
+for i in range (0,len(times)):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+
+BOX_SIZE_0 = 10                
+N = 40    
+
 
 ```
 
@@ -408,7 +450,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    alpha = 0.1
+    alpha = 0.01
     pressure = alpha * impulse_outward / (4 * BOX_SIZE_0 * DT) + (1-alpha) * pressure # omtrek volume is oppervlak (2D sim)
 ```
 
@@ -417,15 +459,32 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```
 
 ```python
+# die dingen heten nu pressure2
 particles = []
 N_steps = 500 
 pressures = np.zeros(N_steps, dtype=float)
 
-times = np.linspace(1, N_steps, N_steps)
+times = np.linspace(1, N_steps, N_steps)*DT
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+pressure= 0.272 # ongeveer de gevonden waarde door de simulatie een paar keer achterelkaar te laten lopen bij hele alpha=0.001, zonder druk te resetten
+
+
+
+for i in range (0,len(times)):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
 
 ```
 
@@ -449,7 +508,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Als elke keer de druk hetzelfde gereturned zou worden, dan zou de grafiek een exponentieel verband hebben, waarbij de druk asymptotisch naar de gereturnde waarde gaat, indien de initiele waarde voor de druk niet gelijk hier aan is. 
 ```
 
 
@@ -480,6 +539,17 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 
 ```python
 ### YOUR CODE HERE ###
+def pressure_(particles):
+    kin_tot=0
+    for p in particles:
+        kin_tot+= p.kin_energy
+    kin_gem= kin_tot/len(particles)
+    pressure= N*kin_gem/(BOX_SIZE_0**2)
+    return pressure
+
+print(pressure_(particles))
+#Dit komt niet precies overeen, mijn vermoeden is dat dit te maken heeft met de radius van de deeltjes
+        
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -492,8 +562,15 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+$$
+p = \frac{F}{A}= \frac{\Delta p}{\Delta t A} = N\frac{\frac{\Delta p_x}{\Delta t_x}+\frac{\Delta p_y}{\Delta t_y}+\frac{\Delta p_z}{\Delta t_z}}{A} = N\frac{\frac{2 m v_x}{2l/v_x}+\frac{2 m v_y}{2l/v_y}+\frac{2 m v_z}{2l/v_z}}{6l^2}= Nm\frac{\left< v^2 \right>}{2V}
+$$
+
+
+$pV=nRT$
+
+$\frac{RT}{N_A}= E_{kin,gem}$
+
 ```
 
 

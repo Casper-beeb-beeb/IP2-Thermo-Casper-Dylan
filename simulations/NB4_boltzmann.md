@@ -165,7 +165,16 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+
+        
+        
+        
+    
 ```
 
 
@@ -177,10 +186,41 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+def calculate_num_steps(v,l,dt):
+    return 2*(l/v)/dt
+num_steps= int(calculate_num_steps(V_0,BOX_SIZE_0,DT))+1
+times= np.arange(num_steps+1)*DT
+kin_xs= np.zeros(1+num_steps)
+kin_ys= np.zeros(1+num_steps)
 
-### YOUR CODE HERE ###
+create_uniform_particles(particles)
+
+
+
+for i in range (0,len(times)):
+    take_time_step(particles)
+    kinx= 0
+    kiny= 0
+    for p in particles:
+        kinx+= 1/2 * p.m * p.v[1]**2
+        kiny+= 1/2 * p.m * p.v[0]**2
+    kin_xs[i]= kinx
+    kin_ys[i]= kiny
+plt.plot(times,kin_xs,label="$E_{k,x}$")
+plt.plot(times,kin_ys,label="$E_{k,x}$")
+plt.xlabel('t(ns)')
+plt.ylabel('$E_k$')
+plt.legend()
+        
+        
+    
+    
+
+
+
+    
+    
+
 ```
 
 <!-- #region tags=[] -->
@@ -242,6 +282,9 @@ for i in range(5000):
 norm_counts = tot_counts / 20
 plt.stairs(norm_counts, bins, fill='True')
 plt.show()
+
+
+    
 ```
 
 ```{note} stairs vs histogram
@@ -354,23 +397,59 @@ particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
 
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
 for i in range(5000):
     take_time_step(particles)
-    if i % 250 == 0:
+    if i % 250 == 0 and i != 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
         partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 
+
+
+
+```
+
+```python
+from scipy.constants import k
+plt.figure()
+plt.xlabel('Speed(m/s)')
+plt.ylabel('Count')
+
+
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2*a*v*np.exp(-a*v**2)
+plt.stairs(norm_counts,bins, fill=True, label='simulatie' )
+
+len(bins)
+bins_new= np.linspace(0,np.max(bins),20)
+
+val,cov= curve_fit(maxwell2d,bins_new,norm_counts)
+x_test= np.linspace(0,np.max(bins_new))
+y_test= maxwell2d(x_test, *val)
+plt.plot(x_test,y_test,'k-',label='fit')
+
+
+m=1 #kg
+T= m/2/val[0]/k
+print('T≈',T)
+print('dit is redelijk wat ik verwachtte, aangezien elk deeltje 1kg weegt, waardoor de temperatuur gigantisch wordt.')
+
+#uit notebook 3
+def temperature(particles) -> float:
+    kin = 0.0 
+    for p in particles:
+        kin += p.kin_energy
+    kin_gem= kin/len(particles)
+    temp= kin_gem/1.380649e-23
+    return temp
+print('laatste temperatuur≈',temperature(particles),' dmv temperatuur functie uit notebook 3')
+
+plt.legend()
 ```
 
 ```{exercise}

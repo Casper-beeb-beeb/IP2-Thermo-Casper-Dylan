@@ -38,7 +38,7 @@ N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
 RADIUS = 0.3                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
-m_0= 1.660e-27
+m_0= 1
 ```
 
 <!-- #region tags=[] -->
@@ -365,13 +365,14 @@ for i in range (0,100):
     
 
 plt.figure()
-plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (Pa)')
 
 plt.plot(times, pressures, '-r')
 
 plt.show()
 
+# De hoebeelheid (gecombineerd impulsverschil van de) botsingen, per tijdseenheid, zijn op deze kleine schaal niet ongeveer constant, waardoor er pieken ontstaan.
 ```
 
 <!-- #region tags=[] -->
@@ -408,8 +409,8 @@ for i in range (0,len(times)):
     
 
 plt.figure()
-plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (Pa)')
 
 plt.plot(times, pressures, '-r')
 
@@ -468,7 +469,7 @@ times = np.linspace(1, N_steps, N_steps)*DT
 
 create_particles(particles)
 
-pressure= 0.272 # ongeveer de gevonden waarde door de simulatie een paar keer achterelkaar te laten lopen bij hele alpha=0.001, zonder druk te resetten
+pressure= 0 
 
 
 
@@ -478,8 +479,8 @@ for i in range (0,len(times)):
     
 
 plt.figure()
-plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure ($Nm^{-1}$)')
 
 plt.plot(times, pressures, '-r')
 
@@ -496,7 +497,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+De begin condities zijn redelijk anders dan die van de fietsband, de wanden zijn met name 10m lang en de deeltjes wegen een gehele kilogram. 
 ```
 
 
@@ -563,13 +564,19 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 $$
-p = \frac{F}{A}= \frac{\Delta p}{\Delta t A} = N\frac{\frac{\Delta p_x}{\Delta t_x}+\frac{\Delta p_y}{\Delta t_y}+\frac{\Delta p_z}{\Delta t_z}}{A} = N\frac{\frac{2 m v_x}{2l/v_x}+\frac{2 m v_y}{2l/v_y}+\frac{2 m v_z}{2l/v_z}}{6l^2}= Nm\frac{\left< v^2 \right>}{2V}
+p = \frac{F}{A}= \sum_{i=1}^N\frac{\Delta p_i}{\Delta t_i A} = \sum_{i=1}^N\frac{\frac{\Delta p_{x,i}}{\Delta t_{x,i}}}{A} = N\frac{\frac{2 m \left< v_x^2 \right>}{2l}}{l^2}= Nm\frac{\left< v^2 \right>}{3V}
 $$
+Hierbij zijn $v_x, v_y$ en $v_z$ de gemiddelde snelheiden op de respectievelijke assen, de kwadraten hiervan kunnen worden opgeteld tot $\left< v^2 \right>$. Aangezien de gemiddelde kwadraat van de snelheid op elke as gelijk is aan elkaar geldt: $\frac{1}{3}\left< v^2 \right>=\left< v_x^2 \right>$
 
+$pV=\frac{N}{N_a}RT$
 
-$pV=nRT$
+$\frac{3}{2}kT=\frac{1}{2}m\left<v^2\right>$
 
-$\frac{RT}{N_A}= E_{kin,gem}$
+$pV= Nm\frac{\left< v^2 \right>}{3}$
+
+$\implies$
+
+$R= kN_A$
 
 ```
 

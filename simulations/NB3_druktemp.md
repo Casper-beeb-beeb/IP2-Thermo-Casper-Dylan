@@ -38,6 +38,7 @@ N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
 RADIUS = 0.3                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+m_0= 1
 ```
 
 <!-- #region tags=[] -->
@@ -116,7 +117,7 @@ def create_particles(particles):
         vx = np.random.uniform(-V_0, V_0)
         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
-        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        particles.append(ParticleClass(m=m_0, v=[vx, vy], r=pos, R=RADIUS)) #aangepast tot lucht,door massa aan te passen
 
 # note dat deze handle_collisions functie anders is dan we gedaan in brownian motion
 # controleer zelf welke van de twee functies sneller is (wat, zoals gezegd, sterk afhangt van het aantal deeltjes!)
@@ -221,10 +222,16 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    kin = 0.0 
+    for p in particles:
+        kin += p.kin_energy
+    kin_gem= kin/len(particles)
+    temp= kin_gem/1.380649e-23
     return temp
+temperature(particles)
+
 ```
 
 <!-- #region tags=[] -->
@@ -239,20 +246,22 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 # ruimte voor uitwerking
 
 particles = []
-temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+temperatures = np.zeros(101, dtype=float)
+times = np.linspace(0, 100, 101)*DT
 
 create_particles(particles)
+
+temperatures[0]= temperature(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i+1]= temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time(s)')
+plt.ylabel('Temperature(K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times,temperatures)
 plt.show()
 ```
 
@@ -344,19 +353,26 @@ Wat zou je als verklaring hiervoor geven?
 
 ```python tags=["NB3_plot_pres"]
 particles = []
+create_particles(particles)
 pressures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+times = np.linspace(0, 99, 100)*DT
+pressure= 0
 
-### YOUR CODE HERE ###
+
+for i in range (0,100):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
 
 plt.figure()
-plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (Pa)')
 
 plt.plot(times, pressures, '-r')
 
 plt.show()
 
+# De hoebeelheid (gecombineerd impulsverschil van de) botsingen, per tijdseenheid, zijn op deze kleine schaal niet ongeveer constant, waardoor er pieken ontstaan.
 ```
 
 <!-- #region tags=[] -->
@@ -376,7 +392,34 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+N=400
+BOX_SIZE_0= 10*np.sqrt(10)
+particles= []
+create_particles(particles)
+
+
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(0, 99, 100)*DT
+
+
+
+for i in range (0,len(times)):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
+
+plt.figure()
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (Pa)')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+
+BOX_SIZE_0 = 10                
+N = 40    
+
 
 ```
 
@@ -408,7 +451,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    alpha = 0.1
+    alpha = 0.01
     pressure = alpha * impulse_outward / (4 * BOX_SIZE_0 * DT) + (1-alpha) * pressure # omtrek volume is oppervlak (2D sim)
 ```
 
@@ -417,15 +460,32 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```
 
 ```python
+# die dingen heten nu pressure2
 particles = []
 N_steps = 500 
 pressures = np.zeros(N_steps, dtype=float)
 
-times = np.linspace(1, N_steps, N_steps)
+times = np.linspace(1, N_steps, N_steps)*DT
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+pressure= 0 
+
+
+
+for i in range (0,len(times)):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
+
+plt.figure()
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure ($Nm^{-1}$)')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
 
 ```
 
@@ -437,7 +497,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+De begin condities zijn redelijk anders dan die van de fietsband, de wanden zijn met name 10m lang en de deeltjes wegen een gehele kilogram. 
 ```
 
 
@@ -449,7 +509,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Als elke keer de druk hetzelfde gereturned zou worden, dan zou de grafiek een exponentieel verband hebben, waarbij de druk asymptotisch naar de gereturnde waarde gaat, indien de initiele waarde voor de druk niet gelijk hier aan is. 
 ```
 
 
@@ -480,6 +540,17 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 
 ```python
 ### YOUR CODE HERE ###
+def pressure_(particles):
+    kin_tot=0
+    for p in particles:
+        kin_tot+= p.kin_energy
+    kin_gem= kin_tot/len(particles)
+    pressure= N*kin_gem/(BOX_SIZE_0**2)
+    return pressure
+
+print(pressure_(particles))
+#Dit komt niet precies overeen, mijn vermoeden is dat dit te maken heeft met de radius van de deeltjes
+        
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -492,8 +563,21 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+$$
+p = \frac{F}{A}= \sum_{i=1}^N\frac{\Delta p_i}{\Delta t_i A} = \sum_{i=1}^N\frac{\frac{\Delta p_{x,i}}{\Delta t_{x,i}}}{A} = N\frac{\frac{2 m \left< v_x^2 \right>}{2l}}{l^2}= Nm\frac{\left< v^2 \right>}{3V}
+$$
+Hierbij zijn $v_x, v_y$ en $v_z$ de gemiddelde snelheiden op de respectievelijke assen, de kwadraten hiervan kunnen worden opgeteld tot $\left< v^2 \right>$. Aangezien de gemiddelde kwadraat van de snelheid op elke as gelijk is aan elkaar geldt: $\frac{1}{3}\left< v^2 \right>=\left< v_x^2 \right>$
+
+$pV=\frac{N}{N_a}RT$
+
+$\frac{3}{2}kT=\frac{1}{2}m\left<v^2\right>$
+
+$pV= Nm\frac{\left< v^2 \right>}{3}$
+
+$\implies$
+
+$R= kN_A$
+
 ```
 
 

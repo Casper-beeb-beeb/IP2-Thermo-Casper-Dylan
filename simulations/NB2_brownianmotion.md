@@ -29,20 +29,7 @@ Voor het maken van een simulatie van gasmoleculen in een gesloten volume zal je 
 Alhoewel het interessant is om steeds een animatie te maken van de beweging van de deeltjes, vraagt dit veel rekentijd. Je kan ook regelmatig een plot maken om te controleren of het programma werkt zoals je verwacht.
 ```
 
-```python
-R = 8.31446261815324 
-p = 10*10**5
-T = 21+273.15
-NA  = 6.022*10**23
 
-verhouding_Vn = (T*R)/p
-print(verhouding_Vn)
-
-V_molecuul = verhouding_Vn / NA
-print(V_molecuul)
-print(V_molecuul**(1/3))
-
-```
 
 ###### De initiële condities
 

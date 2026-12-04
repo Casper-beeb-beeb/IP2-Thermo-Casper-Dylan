@@ -228,7 +228,7 @@ def temperature(particles) -> float:
     for p in particles:
         kin += p.kin_energy
     kin_gem= kin/len(particles)
-    temp= kin_gem/len(particles)/1.380649e-23
+    temp= kin_gem/1.380649e-23
     return temp
 temperature(particles)
 

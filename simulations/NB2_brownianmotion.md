@@ -48,7 +48,7 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+Zie cells hieronder
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
@@ -68,7 +68,7 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+Zie cells hieronder
 ```
 
 ```{exercise} Radius
@@ -91,36 +91,38 @@ Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de
 #exercise 1
 p= 10e5 #Pa
 R= 8.314 #J/mol/K 
-T= 273.15+20
+T= 273.15+20 #K
 V_div_n= R*T/p #m^3/mol
-Na= 6.022*10**23
+Na= 6.022*10**23 # getal van avogadro in mol^-1
 V_div_n= V_div_n/Na #m^3/mol
 print(V_div_n,'m^3')
-l= 1.6e-9
-V_balk= l*l*l
+l= 1.6e-9 #m
+V_balk= l*l*l #m^3
 print(V_balk,'m^3')
 print('dit is ongeveer hetzelfde')
 ```
 
 ```python
 #exercise 2
-kB= 1.38e-23
-T= 293.15
-f=2
-m_O2= 16.00*2/Na*10**-3
-m_N2= 14.01*2/Na*10**-3
-m= 0.8*m_N2+0.2*m_O2
-np.sqrt(kB*T*f/m)
+kB= 1.38e-23 #J/K
+T= 293.15 #K
+f=2 #^2
+
+
+M_air= 28.97*10**-3 #kg/mol
+m= M_air/Na #kg
+
+print(np.sqrt(kB*T*f/m),'approximately equals',4e2)
 
 
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
+BOX_SIZE_0 = 10 #m             # Hoogte en lengte startvolume 
 N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen, RADIUS / V_0 is hoe lang het duurt voordat een deeltje door een ander deeltje heen gaat
+V_0 = 1  #m^3                  # Startsnelheid van deeltjes
+RADIUS = 0.3 #m                # Straal van moleculen
+DT = 0.1 * RADIUS / V_0 #s     # Tijdstap om geen botsing te missen, RADIUS / V_0 is hoe lang het duurt voordat een deeltje door een ander deeltje heen gaat
 #deze waarde is keer 0.1 gedaan om deeltjes die niet recht op elkaar af bewegen mee te nemen in de berekening, omdat deze sneller een botsing missen.
 #ook voorkomt het vaak dat deeltjes in de goede richting botsen, en niet al half door elkaar heen zijn gegaan en dan pas botsen.
 #Ik heb net gelezen dat deeltjes in de zelfde richting niet botsen volgens de code, dit geldt alsnog, maar dan dat ze uberhaüpt botsen ipv verkeerd.
@@ -215,7 +217,7 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-De deeltjes krijgen eerst een willekeurige x snelheid en een hierbij passende y snelheid zodat $x^2+y^2=V_0$, dit heeft geen uniform willekeurige richting, dus dat heb ik aangepast.
+De deeltjes krijgen eerst een willekeurige x snelheid, en een hierbij passende y snelheid zodat $v_x^2+v_y^2=v_0$, met een willekeurig teken van vy. Dit heeft geeft geen uniform willekeurige richting, dus dat heb ik aangepast.
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
@@ -244,8 +246,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
-Elk deeltje detecteert alle deeltjes voor zich in de array dus kan elke botsing maar 1 keer voorkomen, want of een deeltje dat botst zit ervoor of erachter. Stel twee deeltjes zoudne moeten botsen, dan detecteerd altijd de achterste van de twee in de array de botsing.
+Elk deeltje detecteert alleen deeltjes voor zich in de array dus kan elke botsing maar 1 keer voorkomen. In het geval dat twee deeltjes zouden moeten botsen, dan detecteerd altijd de achterste van de twee in de array de botsing en de voorste in de array niks.
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -377,7 +378,7 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```{solution} ex-recap-8
 Dit gebeurt op quantum niveau. 
 
-Dit ziet er uit als een floating point error, dit kan je ook zien aan dat de fluctiatie elke keer met een gelijke stap gaat.
+Dit ziet er uit als een floating point error, dit kan je ook zien aan dat de fluctiatie tellkens gelijke stappen gaat, en weer terugkomt op dezelfde waarden.
 ```
 
 
@@ -553,8 +554,8 @@ for i in range(N-1):
     vy = np.random.choice([-1, 1])*np.sqrt(v_0**2-vx**2)        
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
-#maakt een deeltje van een andere kleur, met meer massa, en geen beginsnelheid. Wel is de radius hetzelfde
-particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
+
+particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) #voegt een zwaar stiltaand deeltje toe
 
 ```
 
@@ -566,7 +567,7 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-Er wordt een deeltje gemaakt met een andere kleur, met meer massa, en geen beginsnelheid. Wel is de radius hetzelfde.
+Er wordt een deeltje gemaakt met een andere kleur in het midden van de doos, met meer massa, en geen beginsnelheid. Wel is de radius hetzelfde.
 ```
 
 
@@ -605,7 +606,7 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-Het zet de snelheids vectoren bij de deeltjes.
+Het zet de snelheids vectoren bij de deeltjes. Er wordt in de code gezorgd dat $v_x^2+v_y^2=v_0^2$, dus de totale snelheid is altijd hetzelfde. 
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
@@ -635,15 +636,15 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     p1.v -= 2 * m2 / (m1 + m2) * dot_product / distance_squared * delta_r
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
+# ik heb het tracken van aantal botsingen gedaan door de functies te herdefinieren in de cell zelf
 def handle_collisions(particles):
-    ### YOUR CODE HERE ###
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
     for i in range(num_particles):
         for j in range(i+1, num_particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
-                ### YOUR CODE HERE ###
+                
 
 ```
 
@@ -654,12 +655,13 @@ In onderstaande code geven we de code voor de simulatie en volgen we de positie 
 track_x = []
 track_y = []
 
-### YOUR CODE HERE ###
-
-### YOUR CODE HERE ###
+#my code
+track_x2= []
+track_y2= []
+#my code
 
 for i in range(400):
-    ### YOUR CODE HERE ###
+    #your code here#
     
     for p in particles:        
         p.update_position()    # Update positie        
@@ -667,16 +669,23 @@ for i in range(400):
         
     handle_collisions(particles)
 
-    ### YOUR CODE HERE ###
     
     track_x.append(particles[N-1].r[0])
     track_y.append(particles[N-1].r[1])
+    track_x2.append(particles[0].r[0])
+    track_y2.append(particles[0].r[1])
     
-### YOUR CODE HERE ###
+
 
 plt.figure()
-plt.plot(track_x,track_y,'r')
-### YOUR CODE HERE ###
+plt.plot(track_x,track_y,'r',label= 'zwaar deeltje')
+plt.plot(track_x2,track_y2,'b',label='licht deeltje')
+plt.xlabel('x')
+plt.ylabel('y')
+plt.legend()
+
+plt.xlim(-Box_length_0,Box_length_0)
+plt.ylim(-Box_length_0,Box_length_0)
 plt.show()
 ```
 
@@ -687,34 +696,27 @@ from IPython.display import HTML
 from matplotlib.animation import FFMpegWriter
 
 
-#mijn code
-collisions= 0
-collisions_history= np.array([[0],[0]])
-def particle_collision(p1: ParticleClass, p2: ParticleClass):
-    """ past snelheden aan uitgaande van overlap """
-    m1, m2 = p1.m, p2.m
-    delta_r = p1.r - p2.r
-    delta_v = p1.v - p2.v
-    dot_product = np.dot(delta_r, delta_v)
-    global collisions
-    collisions+= 1
-    
-    # Als deeltjes van elkaar weg bewegen dan geen botsing
-    if dot_product >= 0: # '='-teken voorkomt ook problemen als delta_r == \vec{0}
-        return
-    
-    distance_squared = np.dot(delta_r, delta_r) 
-    # Botsing oplossen volgens elastische botsing in 2D
-    p1.v -= 2 * m2 / (m1 + m2) * dot_product / distance_squared * delta_r
-    p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
-points= np.array([])
-#mijn code
 
 # ---- tracking arrays ----
 track_x, track_y = [], []          # zwaar deeltje (bijv. particles[N-1])
 track_x2, track_y2 = [], []        # tweede deeltje (bijv. particles[0])
 botsingen = []
+counter= 0
+
+
+#handle_collisions herdefinieren zodat het telt hoeveel botsingen er waren
+def handle_collisions(particles):
+    global counter
+    """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
+    num_particles = len(particles)
+    for i in range(num_particles):
+        for j in range(i+1, num_particles):
+            if collide_detection(particles[i], particles[j]):
+                particle_collision(particles[i], particles[j])
+                counter+= 1
+#hier eindigt het herdefinieren
+
 
 # ---- figure setup ----
 fig, ax = plt.subplots()
@@ -744,8 +746,7 @@ def init():
     return dots, heavy_dot, light_dot, heavy_path, light_path
 
 def update(frame):
-    counter = 0
-
+    global counter
     for p in particles:
         p.update_position()
         p.boxcollision()
@@ -753,7 +754,7 @@ def update(frame):
     handle_collisions(particles)
 
     botsingen.append(counter)
-
+    
     # ---- track punten ----
     track_x.append(particles[N-1].r[0])
     track_y.append(particles[N-1].r[1])
@@ -774,10 +775,6 @@ def update(frame):
     heavy_path.set_data(track_x, track_y)
     light_path.set_data(track_x2, track_y2)
 
-    #mijn code
-    collisions_history= np.append(collisions_history,collisions_history[0]+DT,collisions)
-    #mijn code
-    
     return dots, heavy_dot, light_dot, heavy_path, light_path
 
 ani = FuncAnimation(fig, update, frames=400, init_func=init, blit=True, interval=50)
@@ -786,7 +783,7 @@ HTML(ani.to_jshtml())
 
 # writer = FFMpegWriter(
 #     fps=30,
-#     metadata=dict(artist='Casper'),
+#     metadata=dict(artist='Jij'),
 #     bitrate=5000
 # )
 
@@ -803,8 +800,7 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-De lichte 'blauwe' beweegt veel meer dan de zware 'zwarte'. Dit betekent dat de lichte sneller gaat en een langer pad af legt, de lichte varieert ook veel meer in snelheid en richting. 
-```
+De lichte 'blauwe' beweegt veel meer dan de zware 'zwarte'. Dit betekent dat de lichte sneller gaat en een langer pad af legt, de lichte varieert ook veel meer in snelheid en richting.
 
 
 We zouden gevoel willen krijgen voor het aantal botsingen dat per tijdseenheid plaatsvindt. 
@@ -817,15 +813,15 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-# in collision detection
-
-
-
-
+time_array= np.linspace(0,len(botsingen),len(botsingen)+1)[1:]*DT
+plt.figure()
+plt.plot(time_array,botsingen,'-')
+plt.xlabel('$t$ (s)')
+plt.ylabel('aantal botsingen tot nu toe')
 ```
 
 ```python
-print (collisions)
+
 ```
 
 ```{warning} 🌶 Let op!

@@ -29,6 +29,20 @@ Voor het maken van een simulatie van gasmoleculen in een gesloten volume zal je 
 Alhoewel het interessant is om steeds een animatie te maken van de beweging van de deeltjes, vraagt dit veel rekentijd. Je kan ook regelmatig een plot maken om te controleren of het programma werkt zoals je verwacht.
 ```
 
+```python
+R = 8.31446261815324 
+p = 10*10**5
+T = 21+273.15
+NA  = 6.022*10**23
+
+verhouding_Vn = (T*R)/p
+print(verhouding_Vn)
+
+V_molecuul = verhouding_Vn / NA
+print(V_molecuul)
+print(V_molecuul**(1/3))
+
+```
 
 ### De initiële condities
 
@@ -49,6 +63,19 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 
 ```{solution} ex-recap-1
 ### YOUR CODE HERE ###
+R = 8.31446261815324 \
+p = 10x10^5 \
+T = 21+273.15 \
+A  = 6.022x10^23 
+
+verhouding_Vn = (T x R) : p \
+print(verhouding_Vn)  
+ 
+V_molecuul = verhouding_Vn : NA
+
+print(V_molecuul)   
+
+print(V_molecuul^(1:3))  
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
@@ -68,7 +95,23 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+T = 293.15 K 
+
+f = 2  
+
+Kb = 1.380649 x 10^-23 J/K
+
+
+getal van Avogadro (A) = 6.02214076 x 10^23 mol^-1
+
+molaire massa lucht (M) = 28.97 gram/mol
+
+aantal deeltjes (n) = 1
+
+massa deeltje (m) = 1 x M : A : 1000 = 4.810... x 10^-26
+
+v = sqrt(2 x f x Kb x T : (2 x m)) = 290.06 m/s
+
 ```
 
 ```{exercise} Radius
@@ -88,11 +131,11 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume in meter (m)
+N = 40                         # Aantal deeltjes zonder eenheid
+V_0 = 1                        # Startsnelheid van deeltjes in meter per seconde (m/s)
+RADIUS = 0.3                   # Straal van moleculen in meter (m)
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen in seconde (s). 
 ```
 
 ### Particle class
@@ -183,7 +226,9 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
+Stel je hebt een cirkel met straal V0, een middelpunt in 0, een x-as van xv en een y as van yv. Er wordt een willekeurige snelheid gekozen voor de x-richting (vx), die niet groter kan zijn dan V0. Als je dan verticaal een lijn trekt in de +vy of -vy richting, raak je vanzelf de cirkel. Daarna trek je een horizontale lijn naar de vy-as. Vanwege de rechte hoeken, geldt er dan vx^2 + vy^2 = V0^2. Om vy hieruit te krijgen, pas je vy = sqrt(v0^2 - v^2). Hierdoor heeft elk deeltje een snelheid van V0, maat verschillende componenten in de x- en y-richting.
+
+Voor de positie wordt er vanuit het midden van de doos gekeken. Hierbij 'loopt' de waarde eerst naar de linker of rechter kant van de doos en loopt daarna radius hoeveelheid terug na het raken van de wand. Dit wordt dan ook in de y-richting gedaan.
 ### YOUR CODE HERE ###
 ```
 
@@ -209,7 +254,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
+Elk deeltje wordt apart genomen, en er wordt gecheckt of dit deeltje een ander deeltje raakt. Raakt dit deeltje een ander deeltje, dan botsen deze met elkaar. Als alle mogelijke botsingen zijn gecheckt van het eerste deeltje, wordt het tweede deeltje gecheckt of deze botst, zonder het vorige deeltje te checken om dubbele botsingen te voorkomen.
 ### YOUR CODE HERE ###
 ```
 
